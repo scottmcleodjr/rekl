@@ -22,7 +22,7 @@ Enter "\help" for a list of supported commands.
 func main() {
 
 	beep := flag.Bool("beep", false, "If the REKL should use a Beep Key instead of a Serial DTR Key")
-	portName := flag.String("port", "/tty/USB0", "Serial port name for Serial DTR Key")
+	portName := flag.String("port", "/dev/ttyUSB0", "Serial port name for Serial DTR Key")
 	flag.Parse()
 
 	var key cwkeyer.Key
