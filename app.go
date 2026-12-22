@@ -13,7 +13,7 @@ import (
 const welcomeText = `[::b]Welcome to the K3GDS REKL[::-]
 
 [::i]Written by Scott K3GDS
-v0.2.2[::-]
+v0.2.3[::-]
 
 Enter "\help" for a list of supported commands.
 
