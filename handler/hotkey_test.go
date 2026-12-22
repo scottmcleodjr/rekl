@@ -18,7 +18,7 @@ func TestSpeedIncrement(t *testing.T) {
 	// Increase speed from initial speed
 	inputHandler(upKey)
 	if st.Speed.WPM() != state.InitialWPM+1 {
-		t.Errorf("got %d, want %d when incrementing from InitSpeed", st.Speed.WPM(), state.InitialWPM+1)
+		t.Errorf("got %d, want %d when incrementing from state.InitialWPM", st.Speed.WPM(), state.InitialWPM+1)
 	}
 
 	// Does not increase from limit
@@ -38,7 +38,7 @@ func TestSpeedDecrement(t *testing.T) {
 	// Decrease speed from initial speed
 	inputHandler(downKey)
 	if st.Speed.WPM() != state.InitialWPM-1 {
-		t.Errorf("got %d, want %d when decrementing from InitSpeed", st.Speed.WPM(), state.InitialWPM-1)
+		t.Errorf("got %d, want %d when decrementing from state.InitialWPM", st.Speed.WPM(), state.InitialWPM-1)
 	}
 
 	// Does not decrease from limit
