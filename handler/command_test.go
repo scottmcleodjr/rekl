@@ -100,9 +100,22 @@ func TestHelp(t *testing.T) {
 
 	ui.inputFieldText = "\\help"
 	inputHandler(enterKey)
-	lastEvent := ui.lastEvent()
-	if lastEvent != config.HelpText {
-		t.Errorf("got event %q, want %q for help", lastEvent, config.HelpText)
+
+	got := ui.lastEvent()
+	wantContains := []string{
+		"Commands:",
+		"\\help",
+		"\\quit",
+		"\\speed",
+		"Hotkeys:",
+		"Up Arrow",
+		"ESC",
+	}
+
+	for _, want := range wantContains {
+		if !strings.Contains(got, want) {
+			t.Errorf("help output missing %q", want)
+		}
 	}
 }
 

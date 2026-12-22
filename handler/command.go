@@ -50,7 +50,7 @@ func commandHandler(capture *tcell.EventKey, keyer *cwkeyer.Keyer, ui UserInterf
 		handleMessagesCommand(ui, cfg)
 		ui.ClearInputText()
 	case "\\help":
-		ui.WriteEvent(tui.LevelInfo, config.HelpText)
+		handleHelpCommand(ui)
 		ui.ClearInputText()
 	case "\\clear":
 		ui.ClearEvents()
@@ -106,4 +106,24 @@ func handleMessagesCommand(ui UserInterface, cfg *config.Config) {
 		}
 	}
 	ui.WriteEvent(tui.LevelInfo, sb.String())
+}
+
+func handleHelpCommand(ui UserInterface) {
+	helpText := `
+  Commands:
+    \help       - Display this help text
+    \quit       - Exit the program
+    \clear      - Clear the event view
+    \speed      - Display CW speed in WPM
+    \speed N    - Set CW speed in WPM
+    \messages   - Display all saved messages
+    \N <text>   - Save message to slot N (0-9)
+
+  Hotkeys:
+    Up Arrow    - Increment speed by 1 WPM
+    Down Arrow  - Decrement speed by 1 WPM
+    Shift+N     - Send message from slot N (0-9)
+    ESC         - Stop sending CW immediately`
+
+	ui.WriteEvent(tui.LevelInfo, helpText)
 }
