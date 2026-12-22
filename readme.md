@@ -36,5 +36,5 @@ The application supports these functionalities through either entered commands o
 
 ## Roadmap
 
-- **Serialized Config** If we have saved messages, we also need a way to persist them across sessions.  This will involve saving the configuration to a file that can be loaded through a REKL command or a command line flag.
+- **Serialized State** If we have saved messages, we also need a way to persist them across sessions.  This will involve saving the state to a file that can be loaded through a REKL command or a command line flag.
 - **Macros** It will be useful to save short macros that you can substitute into saved messages.  For example, you could set the DX call as a macro.
