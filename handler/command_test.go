@@ -6,8 +6,8 @@ import (
 	"testing"
 
 	"github.com/scottmcleodjr/cwkeyer"
-	"github.com/scottmcleodjr/rekl/config"
 	"github.com/scottmcleodjr/rekl/handler"
+	"github.com/scottmcleodjr/rekl/state"
 	"github.com/scottmcleodjr/rekl/tui"
 )
 
@@ -16,21 +16,21 @@ func TestSpeedCommand(t *testing.T) {
 		input int
 		want  int
 	}{
-		{input: 30, want: 30},                // Valid speed
-		{input: 1, want: config.InitialWPM},  // Too low
-		{input: 99, want: config.InitialWPM}, // Too high
+		{input: 30, want: 30},               // Valid speed
+		{input: 1, want: state.InitialWPM},  // Too low
+		{input: 99, want: state.InitialWPM}, // Too high
 	}
 
 	for _, test := range tests {
-		cfg := config.New()
-		keyer := cwkeyer.New(cfg.Speed, testKey{})
+		st := state.New()
+		keyer := cwkeyer.New(st.Speed, testKey{})
 		ui := &testUI{}
-		inputHandler := handler.InputHandler(keyer, ui, cfg)
+		inputHandler := handler.InputHandler(keyer, ui, st)
 
 		ui.inputFieldText = fmt.Sprintf("\\speed %d", test.input)
 		inputHandler(enterKey)
-		if cfg.Speed.WPM() != test.want {
-			t.Errorf("got %d, want %d after setting speed to %d", cfg.Speed.WPM(), test.want, test.input)
+		if st.Speed.WPM() != test.want {
+			t.Errorf("got %d, want %d after setting speed to %d", st.Speed.WPM(), test.want, test.input)
 		}
 	}
 }
@@ -54,14 +54,14 @@ func TestMessageSet(t *testing.T) {
 	}
 
 	for _, test := range tests {
-		cfg := config.New()
-		keyer := cwkeyer.New(cfg.Speed, testKey{})
+		st := state.New()
+		keyer := cwkeyer.New(st.Speed, testKey{})
 		ui := &testUI{}
-		inputHandler := handler.InputHandler(keyer, ui, cfg)
+		inputHandler := handler.InputHandler(keyer, ui, st)
 
 		ui.inputFieldText = test.input
 		inputHandler(enterKey)
-		message, _ := cfg.Messages.At(test.wantPosition)
+		message, _ := st.Messages.At(test.wantPosition)
 		if message != test.wantMessage {
 			t.Errorf("got %q, want %q for input %q", message, test.wantMessage, test.input)
 		}
@@ -69,12 +69,12 @@ func TestMessageSet(t *testing.T) {
 }
 
 func TestMessages(t *testing.T) {
-	cfg := config.New()
-	keyer := cwkeyer.New(cfg.Speed, testKey{})
+	st := state.New()
+	keyer := cwkeyer.New(st.Speed, testKey{})
 	ui := &testUI{}
-	inputHandler := handler.InputHandler(keyer, ui, cfg)
+	inputHandler := handler.InputHandler(keyer, ui, st)
 
-	cfg.Messages.SetAt(5, "Message Text")
+	st.Messages.SetAt(5, "Message Text")
 
 	ui.inputFieldText = "\\messages"
 	inputHandler(enterKey)
@@ -93,10 +93,10 @@ func TestMessages(t *testing.T) {
 }
 
 func TestHelp(t *testing.T) {
-	cfg := config.New()
-	keyer := cwkeyer.New(cfg.Speed, testKey{})
+	st := state.New()
+	keyer := cwkeyer.New(st.Speed, testKey{})
 	ui := &testUI{}
-	inputHandler := handler.InputHandler(keyer, ui, cfg)
+	inputHandler := handler.InputHandler(keyer, ui, st)
 
 	ui.inputFieldText = "\\help"
 	inputHandler(enterKey)
@@ -120,10 +120,10 @@ func TestHelp(t *testing.T) {
 }
 
 func TestClear(t *testing.T) {
-	cfg := config.New()
-	keyer := cwkeyer.New(cfg.Speed, testKey{})
+	st := state.New()
+	keyer := cwkeyer.New(st.Speed, testKey{})
 	ui := &testUI{}
-	inputHandler := handler.InputHandler(keyer, ui, cfg)
+	inputHandler := handler.InputHandler(keyer, ui, st)
 
 	ui.WriteEvent(tui.LevelInfo, "First event")
 	ui.WriteEvent(tui.LevelInfo, "Second event")
@@ -136,10 +136,10 @@ func TestClear(t *testing.T) {
 }
 
 func TestQuit(t *testing.T) {
-	cfg := config.New()
-	keyer := cwkeyer.New(cfg.Speed, testKey{})
+	st := state.New()
+	keyer := cwkeyer.New(st.Speed, testKey{})
 	ui := &testUI{}
-	inputHandler := handler.InputHandler(keyer, ui, cfg)
+	inputHandler := handler.InputHandler(keyer, ui, st)
 
 	ui.inputFieldText = "\\quit"
 	inputHandler(enterKey)

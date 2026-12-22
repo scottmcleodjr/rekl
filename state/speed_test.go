@@ -1,9 +1,9 @@
-package config_test
+package state_test
 
 import (
 	"testing"
 
-	"github.com/scottmcleodjr/rekl/config"
+	"github.com/scottmcleodjr/rekl/state"
 )
 
 func TestSpeed_Set(t *testing.T) {
@@ -14,15 +14,15 @@ func TestSpeed_Set(t *testing.T) {
 		wantErr bool
 	}{
 		{name: "valid WPM", input: 15, want: 15, wantErr: false},
-		{name: "minimum WPM", input: config.MinWPM, want: config.MinWPM, wantErr: false},
-		{name: "maximum WPM", input: config.MaxWPM, want: config.MaxWPM, wantErr: false},
-		{name: "below minimum", input: 1, want: config.InitialWPM, wantErr: true},
-		{name: "above maximum", input: 150, want: config.InitialWPM, wantErr: true},
+		{name: "minimum WPM", input: state.MinWPM, want: state.MinWPM, wantErr: false},
+		{name: "maximum WPM", input: state.MaxWPM, want: state.MaxWPM, wantErr: false},
+		{name: "below minimum", input: 1, want: state.InitialWPM, wantErr: true},
+		{name: "above maximum", input: 150, want: state.InitialWPM, wantErr: true},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			s := config.NewSpeed()
+			s := state.NewSpeed()
 			err := s.Set(tt.input)
 
 			if (err != nil) != tt.wantErr {
@@ -38,7 +38,7 @@ func TestSpeed_Set(t *testing.T) {
 }
 
 func TestSpeed_Increment(t *testing.T) {
-	s := config.NewSpeed()
+	s := state.NewSpeed()
 
 	// Increment from initial to max
 	for {
@@ -55,7 +55,7 @@ func TestSpeed_Increment(t *testing.T) {
 			t.Errorf("after Increment(), WPM() = %d, want %d", got, want)
 		}
 
-		if got == config.MaxWPM {
+		if got == state.MaxWPM {
 			break
 		}
 	}
@@ -63,16 +63,16 @@ func TestSpeed_Increment(t *testing.T) {
 	// Incrementing past max should error and not change speed
 	err := s.Increment()
 	if err == nil {
-		t.Errorf("at %d WPM, Increment() error = nil, want error", config.MaxWPM)
+		t.Errorf("at %d WPM, Increment() error = nil, want error", state.MaxWPM)
 	}
 
-	if got := s.WPM(); got != config.MaxWPM {
-		t.Errorf("after Increment(), WPM() = %d, want %d (unchanged value after error)", got, config.MaxWPM)
+	if got := s.WPM(); got != state.MaxWPM {
+		t.Errorf("after Increment(), WPM() = %d, want %d (unchanged value after error)", got, state.MaxWPM)
 	}
 }
 
 func TestSpeed_Decrement(t *testing.T) {
-	s := config.NewSpeed()
+	s := state.NewSpeed()
 
 	// Decrement from initial to min
 	for {
@@ -89,7 +89,7 @@ func TestSpeed_Decrement(t *testing.T) {
 			t.Errorf("after Decrement(), WPM() = %d, want %d", got, want)
 		}
 
-		if got == config.MinWPM {
+		if got == state.MinWPM {
 			break
 		}
 	}
@@ -97,10 +97,10 @@ func TestSpeed_Decrement(t *testing.T) {
 	// Decrementing past min should error and not change speed
 	err := s.Decrement()
 	if err == nil {
-		t.Errorf("at %d WPM, Decrement() error = nil, want error", config.MinWPM)
+		t.Errorf("at %d WPM, Decrement() error = nil, want error", state.MinWPM)
 	}
 
-	if got := s.WPM(); got != config.MinWPM {
-		t.Errorf("after Decrement(), WPM() = %d, want %d (unchanged value after error)", got, config.MinWPM)
+	if got := s.WPM(); got != state.MinWPM {
+		t.Errorf("after Decrement(), WPM() = %d, want %d (unchanged value after error)", got, state.MinWPM)
 	}
 }

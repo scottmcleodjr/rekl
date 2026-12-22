@@ -5,8 +5,8 @@ import (
 	"log"
 
 	"github.com/scottmcleodjr/cwkeyer"
-	"github.com/scottmcleodjr/rekl/config"
 	"github.com/scottmcleodjr/rekl/handler"
+	"github.com/scottmcleodjr/rekl/state"
 	"github.com/scottmcleodjr/rekl/tui"
 )
 
@@ -36,10 +36,10 @@ func main() {
 		log.Fatalf("unable to create key: %s", err)
 	}
 
-	cfg := config.New()
-	keyer := cwkeyer.New(cfg.Speed, key)
+	st := state.New()
+	keyer := cwkeyer.New(st.Speed, key)
 	ui := tui.New()
-	ui.SetInputCapture(handler.InputHandler(keyer, ui, cfg))
+	ui.SetInputCapture(handler.InputHandler(keyer, ui, st))
 	ui.WriteEvent(tui.LevelInfo, welcomeText)
 
 	go func() {

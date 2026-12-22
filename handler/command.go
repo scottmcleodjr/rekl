@@ -7,11 +7,11 @@ import (
 
 	"github.com/gdamore/tcell/v2"
 	"github.com/scottmcleodjr/cwkeyer"
-	"github.com/scottmcleodjr/rekl/config"
+	"github.com/scottmcleodjr/rekl/state"
 	"github.com/scottmcleodjr/rekl/tui"
 )
 
-func commandHandler(capture *tcell.EventKey, keyer *cwkeyer.Keyer, ui UserInterface, cfg *config.Config) bool {
+func commandHandler(capture *tcell.EventKey, keyer *cwkeyer.Keyer, ui UserInterface, st *state.State) bool {
 	if !(capture.Key() == tcell.KeyEnter && strings.HasPrefix(ui.InputText(), "\\")) {
 		return false
 	}
@@ -25,29 +25,29 @@ func commandHandler(capture *tcell.EventKey, keyer *cwkeyer.Keyer, ui UserInterf
 
 	switch command {
 	case "\\speed":
-		handleSpeedCommand(ui, cfg, commandArg)
+		handleSpeedCommand(ui, st, commandArg)
 	case "\\1":
-		handleMessageSetCommand(ui, cfg, 1, commandArg)
+		handleMessageSetCommand(ui, st, 1, commandArg)
 	case "\\2":
-		handleMessageSetCommand(ui, cfg, 2, commandArg)
+		handleMessageSetCommand(ui, st, 2, commandArg)
 	case "\\3":
-		handleMessageSetCommand(ui, cfg, 3, commandArg)
+		handleMessageSetCommand(ui, st, 3, commandArg)
 	case "\\4":
-		handleMessageSetCommand(ui, cfg, 4, commandArg)
+		handleMessageSetCommand(ui, st, 4, commandArg)
 	case "\\5":
-		handleMessageSetCommand(ui, cfg, 5, commandArg)
+		handleMessageSetCommand(ui, st, 5, commandArg)
 	case "\\6":
-		handleMessageSetCommand(ui, cfg, 6, commandArg)
+		handleMessageSetCommand(ui, st, 6, commandArg)
 	case "\\7":
-		handleMessageSetCommand(ui, cfg, 7, commandArg)
+		handleMessageSetCommand(ui, st, 7, commandArg)
 	case "\\8":
-		handleMessageSetCommand(ui, cfg, 8, commandArg)
+		handleMessageSetCommand(ui, st, 8, commandArg)
 	case "\\9":
-		handleMessageSetCommand(ui, cfg, 9, commandArg)
+		handleMessageSetCommand(ui, st, 9, commandArg)
 	case "\\0":
-		handleMessageSetCommand(ui, cfg, 0, commandArg)
+		handleMessageSetCommand(ui, st, 0, commandArg)
 	case "\\messages":
-		handleMessagesCommand(ui, cfg)
+		handleMessagesCommand(ui, st)
 		ui.ClearInputText()
 	case "\\help":
 		handleHelpCommand(ui)
@@ -64,7 +64,7 @@ func commandHandler(capture *tcell.EventKey, keyer *cwkeyer.Keyer, ui UserInterf
 	return true
 }
 
-func handleSpeedCommand(ui UserInterface, cfg *config.Config, arg string) {
+func handleSpeedCommand(ui UserInterface, st *state.State, arg string) {
 	if arg != "" {
 		newSpeed, err := strconv.Atoi(arg)
 		if err != nil {
@@ -72,18 +72,18 @@ func handleSpeedCommand(ui UserInterface, cfg *config.Config, arg string) {
 			return
 		}
 
-		err = cfg.Speed.Set(newSpeed)
+		err = st.Speed.Set(newSpeed)
 		if err != nil {
 			ui.WriteEvent(tui.LevelError, err.Error())
 		}
 	}
 
-	ui.WriteEvent(tui.LevelInfo, fmt.Sprintf("The CW speed is %d WPM.", cfg.Speed.WPM()))
+	ui.WriteEvent(tui.LevelInfo, fmt.Sprintf("The CW speed is %d WPM.", st.Speed.WPM()))
 	ui.ClearInputText()
 }
 
-func handleMessageSetCommand(ui UserInterface, cfg *config.Config, position int, arg string) {
-	message, err := cfg.Messages.SetAt(position, arg)
+func handleMessageSetCommand(ui UserInterface, st *state.State, position int, arg string) {
+	message, err := st.Messages.SetAt(position, arg)
 	if err != nil {
 		ui.WriteEvent(tui.LevelError, err.Error())
 		return
@@ -92,9 +92,9 @@ func handleMessageSetCommand(ui UserInterface, cfg *config.Config, position int,
 	ui.ClearInputText()
 }
 
-func handleMessagesCommand(ui UserInterface, cfg *config.Config) {
+func handleMessagesCommand(ui UserInterface, st *state.State) {
 	var sb strings.Builder
-	messages := cfg.Messages.All()
+	messages := st.Messages.All()
 	fmt.Fprint(&sb, "Messages:\n")
 	for i := 1; i <= 10; i++ {
 		position := i % 10 // Put 0 last like on a keyboard

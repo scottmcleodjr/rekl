@@ -4,8 +4,8 @@ import (
 	"testing"
 
 	"github.com/scottmcleodjr/cwkeyer"
-	"github.com/scottmcleodjr/rekl/config"
 	"github.com/scottmcleodjr/rekl/handler"
+	"github.com/scottmcleodjr/rekl/state"
 )
 
 func TestCWSend(t *testing.T) {
@@ -18,10 +18,10 @@ func TestCWSend(t *testing.T) {
 	}
 
 	for _, test := range tests {
-		cfg := config.New()
-		keyer := cwkeyer.New(cfg.Speed, testKey{})
+		st := state.New()
+		keyer := cwkeyer.New(st.Speed, testKey{})
 		ui := &testUI{}
-		inputHandler := handler.InputHandler(keyer, ui, cfg)
+		inputHandler := handler.InputHandler(keyer, ui, st)
 
 		ui.inputFieldText = test.input
 		inputHandler(enterKey)

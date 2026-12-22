@@ -1,16 +1,16 @@
-package config_test
+package state_test
 
 import (
 	"testing"
 
-	"github.com/scottmcleodjr/rekl/config"
+	"github.com/scottmcleodjr/rekl/state"
 )
 
 func TestMessages_At(t *testing.T) {
 	tests := []struct {
 		name     string
 		position int
-		setup    func(*config.Messages)
+		setup    func(*state.Messages)
 		want     string
 		wantErr  bool
 	}{
@@ -23,7 +23,7 @@ func TestMessages_At(t *testing.T) {
 		{
 			name:     "valid slot with message",
 			position: 5,
-			setup: func(m *config.Messages) {
+			setup: func(m *state.Messages) {
 				m.SetAt(5, "CQ CQ TEST")
 			},
 			want:    "CQ CQ TEST",
@@ -43,7 +43,7 @@ func TestMessages_At(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			m := config.NewMessages()
+			m := state.NewMessages()
 			if tt.setup != nil {
 				tt.setup(m)
 			}
@@ -124,7 +124,7 @@ func TestMessages_SetAt(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			m := config.NewMessages()
+			m := state.NewMessages()
 			got, err := m.SetAt(tt.position, tt.message)
 			if (err != nil) != tt.wantErr {
 				t.Errorf("SetAt() error = %v, wantErr %v", err, tt.wantErr)
@@ -138,7 +138,7 @@ func TestMessages_SetAt(t *testing.T) {
 }
 
 func TestMessages_All(t *testing.T) {
-	m := config.NewMessages()
+	m := state.NewMessages()
 	m.SetAt(0, "FIRST")
 	m.SetAt(5, "MIDDLE")
 	m.SetAt(9, "LAST")
