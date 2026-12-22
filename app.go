@@ -10,6 +10,15 @@ import (
 	"github.com/scottmcleodjr/rekl/tui"
 )
 
+const welcomeText = `[::b]Welcome to the K3GDS REKL[::-]
+
+[::i]Written by Scott K3GDS
+v0.2.2[::-]
+
+Enter "\help" for a list of supported commands.
+
+`
+
 func main() {
 
 	beep := flag.Bool("beep", false, "If the REKL should use a Beep Key instead of a Serial DTR Key")
@@ -31,7 +40,7 @@ func main() {
 	keyer := cwkeyer.New(cfg.Speed, key)
 	ui := tui.New()
 	ui.SetInputCapture(handler.InputHandler(keyer, ui, cfg))
-	ui.WriteEvent(tui.LevelInfo, config.WelcomeText)
+	ui.WriteEvent(tui.LevelInfo, welcomeText)
 
 	go func() {
 		for {
