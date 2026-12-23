@@ -29,12 +29,12 @@ The application supports these functionalities through either entered commands o
 - **Memory**
   - **Save Message** You can save up to 10 messages.
   - **Send Message** You can send saved messages.
-- **Config** You can print the current configurations to the event view.
+  - **Messages** You can print the current saved messages to the event view.
 - **Help** You can print a list of supported commands and hotkeys to the event view.
 - **Clear** You can clear the event view.
 - **Quit** You can exit the program.
 
 ## Roadmap
 
-- **Serialized Config** If we have saved messages, we also need a way to persist them across sessions.  This will involve saving the configuration to a file that can be loaded through a REKL command or a command line flag.
+- **Serialized State** If we have saved messages, we also need a way to persist them across sessions.  This will involve saving the state to a file that can be loaded through a REKL command or a command line flag.
 - **Macros** It will be useful to save short macros that you can substitute into saved messages.  For example, you could set the DX call as a macro.

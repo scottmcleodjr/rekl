@@ -2,11 +2,12 @@ package handler_test
 
 import (
 	"fmt"
+	"strings"
 	"testing"
 
 	"github.com/scottmcleodjr/cwkeyer"
-	"github.com/scottmcleodjr/rekl/config"
 	"github.com/scottmcleodjr/rekl/handler"
+	"github.com/scottmcleodjr/rekl/state"
 	"github.com/scottmcleodjr/rekl/tui"
 )
 
@@ -16,20 +17,20 @@ func TestSpeedCommand(t *testing.T) {
 		want  int
 	}{
 		{input: 30, want: 30},               // Valid speed
-		{input: 1, want: config.InitSpeed},  // Too low
-		{input: 99, want: config.InitSpeed}, // Too high
+		{input: 1, want: state.InitialWPM},  // Too low
+		{input: 99, want: state.InitialWPM}, // Too high
 	}
 
 	for _, test := range tests {
-		cfg := config.New()
-		keyer := cwkeyer.New(cfg, testKey{})
+		st := state.New()
+		keyer := cwkeyer.New(st.Speed, testKey{})
 		ui := &testUI{}
-		inputHandler := handler.InputHandler(keyer, ui, cfg)
+		inputHandler := handler.InputHandler(keyer, ui, st)
 
 		ui.inputFieldText = fmt.Sprintf("\\speed %d", test.input)
 		inputHandler(enterKey)
-		if cfg.Speed() != test.want {
-			t.Errorf("got %d, want %d after setting speed to %d", cfg.Speed(), test.want, test.input)
+		if st.Speed.WPM() != test.want {
+			t.Errorf("got %d, want %d after setting speed to %d", st.Speed.WPM(), test.want, test.input)
 		}
 	}
 }
@@ -53,53 +54,76 @@ func TestMessageSet(t *testing.T) {
 	}
 
 	for _, test := range tests {
-		cfg := config.New()
-		keyer := cwkeyer.New(cfg, testKey{})
+		st := state.New()
+		keyer := cwkeyer.New(st.Speed, testKey{})
 		ui := &testUI{}
-		inputHandler := handler.InputHandler(keyer, ui, cfg)
+		inputHandler := handler.InputHandler(keyer, ui, st)
 
 		ui.inputFieldText = test.input
 		inputHandler(enterKey)
-		message, _ := cfg.Message(test.wantPosition)
+		message, _ := st.Messages.At(test.wantPosition)
 		if message != test.wantMessage {
 			t.Errorf("got %q, want %q for input %q", message, test.wantMessage, test.input)
 		}
 	}
 }
 
-func TestConfig(t *testing.T) {
-	cfg := config.New()
-	keyer := cwkeyer.New(cfg, testKey{})
+func TestMessages(t *testing.T) {
+	st := state.New()
+	keyer := cwkeyer.New(st.Speed, testKey{})
 	ui := &testUI{}
-	inputHandler := handler.InputHandler(keyer, ui, cfg)
+	inputHandler := handler.InputHandler(keyer, ui, st)
 
-	ui.inputFieldText = "\\config"
+	st.Messages.SetAt(5, "Message Text")
+
+	ui.inputFieldText = "\\messages"
 	inputHandler(enterKey)
-	lastEvent := ui.lastEvent()
-	if lastEvent != cfg.String() {
-		t.Errorf("got event %q, want %q for config", lastEvent, cfg.String())
+
+	got := ui.lastEvent()
+	wantContains := []string{
+		"Messages:",
+		"5: MESSAGE TEXT",
+	}
+
+	for _, want := range wantContains {
+		if !strings.Contains(got, want) {
+			t.Errorf("output missing %q", want)
+		}
 	}
 }
 
 func TestHelp(t *testing.T) {
-	cfg := config.New()
-	keyer := cwkeyer.New(cfg, testKey{})
+	st := state.New()
+	keyer := cwkeyer.New(st.Speed, testKey{})
 	ui := &testUI{}
-	inputHandler := handler.InputHandler(keyer, ui, cfg)
+	inputHandler := handler.InputHandler(keyer, ui, st)
 
 	ui.inputFieldText = "\\help"
 	inputHandler(enterKey)
-	lastEvent := ui.lastEvent()
-	if lastEvent != config.HelpText {
-		t.Errorf("got event %q, want %q for help", lastEvent, config.HelpText)
+
+	got := ui.lastEvent()
+	wantContains := []string{
+		"Commands:",
+		"\\help",
+		"\\quit",
+		"\\speed",
+		"Hotkeys:",
+		"Up Arrow",
+		"ESC",
+	}
+
+	for _, want := range wantContains {
+		if !strings.Contains(got, want) {
+			t.Errorf("help output missing %q", want)
+		}
 	}
 }
 
 func TestClear(t *testing.T) {
-	cfg := config.New()
-	keyer := cwkeyer.New(cfg, testKey{})
+	st := state.New()
+	keyer := cwkeyer.New(st.Speed, testKey{})
 	ui := &testUI{}
-	inputHandler := handler.InputHandler(keyer, ui, cfg)
+	inputHandler := handler.InputHandler(keyer, ui, st)
 
 	ui.WriteEvent(tui.LevelInfo, "First event")
 	ui.WriteEvent(tui.LevelInfo, "Second event")
@@ -112,10 +136,10 @@ func TestClear(t *testing.T) {
 }
 
 func TestQuit(t *testing.T) {
-	cfg := config.New()
-	keyer := cwkeyer.New(cfg, testKey{})
+	st := state.New()
+	keyer := cwkeyer.New(st.Speed, testKey{})
 	ui := &testUI{}
-	inputHandler := handler.InputHandler(keyer, ui, cfg)
+	inputHandler := handler.InputHandler(keyer, ui, st)
 
 	ui.inputFieldText = "\\quit"
 	inputHandler(enterKey)

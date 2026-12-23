@@ -5,15 +5,24 @@ import (
 	"log"
 
 	"github.com/scottmcleodjr/cwkeyer"
-	"github.com/scottmcleodjr/rekl/config"
 	"github.com/scottmcleodjr/rekl/handler"
+	"github.com/scottmcleodjr/rekl/state"
 	"github.com/scottmcleodjr/rekl/tui"
 )
+
+const welcomeText = `[::b]Welcome to the K3GDS REKL[::-]
+
+[::i]Written by Scott K3GDS
+v0.2.3[::-]
+
+Enter "\help" for a list of supported commands.
+
+`
 
 func main() {
 
 	beep := flag.Bool("beep", false, "If the REKL should use a Beep Key instead of a Serial DTR Key")
-	portName := flag.String("port", "/tty/USB0", "Serial port name for Serial DTR Key")
+	portName := flag.String("port", "/dev/ttyUSB0", "Serial port name for Serial DTR Key")
 	flag.Parse()
 
 	var key cwkeyer.Key
@@ -27,11 +36,11 @@ func main() {
 		log.Fatalf("unable to create key: %s", err)
 	}
 
-	cfg := config.New()
-	keyer := cwkeyer.New(cfg, key)
+	st := state.New()
+	keyer := cwkeyer.New(st.Speed, key)
 	ui := tui.New()
-	ui.SetInputCapture(handler.InputHandler(keyer, ui, cfg))
-	ui.WriteEvent(tui.LevelInfo, config.WelcomeText)
+	ui.SetInputCapture(handler.InputHandler(keyer, ui, st))
+	ui.WriteEvent(tui.LevelInfo, welcomeText)
 
 	go func() {
 		for {

@@ -5,55 +5,55 @@ import (
 
 	"github.com/gdamore/tcell/v2"
 	"github.com/scottmcleodjr/cwkeyer"
-	"github.com/scottmcleodjr/rekl/config"
 	"github.com/scottmcleodjr/rekl/handler"
+	"github.com/scottmcleodjr/rekl/state"
 )
 
 func TestSpeedIncrement(t *testing.T) {
-	cfg := config.New()
-	keyer := cwkeyer.New(cfg, testKey{})
+	st := state.New()
+	keyer := cwkeyer.New(st.Speed, testKey{})
 	ui := &testUI{}
-	inputHandler := handler.InputHandler(keyer, ui, cfg)
+	inputHandler := handler.InputHandler(keyer, ui, st)
 
 	// Increase speed from initial speed
 	inputHandler(upKey)
-	if cfg.Speed() != config.InitSpeed+1 {
-		t.Errorf("got %d, want %d when incrementing from InitSpeed", cfg.Speed(), config.InitSpeed+1)
+	if st.Speed.WPM() != state.InitialWPM+1 {
+		t.Errorf("got %d, want %d when incrementing from state.InitialWPM", st.Speed.WPM(), state.InitialWPM+1)
 	}
 
 	// Does not increase from limit
-	cfg.SetSpeed(config.MaxSpeed)
+	st.Speed.Set(state.MaxWPM)
 	inputHandler(upKey)
-	if cfg.Speed() != config.MaxSpeed {
-		t.Errorf("got %d, want %d when incrementing from MaxSpeed", cfg.Speed(), config.MaxSpeed)
+	if st.Speed.WPM() != state.MaxWPM {
+		t.Errorf("got %d, want %d when incrementing from state.MaxWPM", st.Speed.WPM(), state.MaxWPM)
 	}
 }
 
 func TestSpeedDecrement(t *testing.T) {
-	cfg := config.New()
-	keyer := cwkeyer.New(cfg, testKey{})
+	st := state.New()
+	keyer := cwkeyer.New(st.Speed, testKey{})
 	ui := &testUI{}
-	inputHandler := handler.InputHandler(keyer, ui, cfg)
+	inputHandler := handler.InputHandler(keyer, ui, st)
 
 	// Decrease speed from initial speed
 	inputHandler(downKey)
-	if cfg.Speed() != config.InitSpeed-1 {
-		t.Errorf("got %d, want %d when decrementing from InitSpeed", cfg.Speed(), config.InitSpeed-1)
+	if st.Speed.WPM() != state.InitialWPM-1 {
+		t.Errorf("got %d, want %d when decrementing from state.InitialWPM", st.Speed.WPM(), state.InitialWPM-1)
 	}
 
 	// Does not decrease from limit
-	cfg.SetSpeed(config.MinSpeed)
+	st.Speed.Set(state.MinWPM)
 	inputHandler(downKey)
-	if cfg.Speed() != config.MinSpeed {
-		t.Errorf("got %d, want %d when decrementing from MaxSpeed", cfg.Speed(), config.MinSpeed)
+	if st.Speed.WPM() != state.MinWPM {
+		t.Errorf("got %d, want %d when decrementing from state.MinWPM", st.Speed.WPM(), state.MinWPM)
 	}
 }
 
 func TestStopCW(t *testing.T) {
-	cfg := config.New()
-	keyer := cwkeyer.New(cfg, testKey{})
+	st := state.New()
+	keyer := cwkeyer.New(st.Speed, testKey{})
 	ui := &testUI{}
-	inputHandler := handler.InputHandler(keyer, ui, cfg)
+	inputHandler := handler.InputHandler(keyer, ui, st)
 
 	keyer.QueueMessage("Test message")
 	inputHandler(escKey)
@@ -81,12 +81,12 @@ func TestMessageSend(t *testing.T) {
 	}
 
 	for _, test := range tests {
-		cfg := config.New()
-		keyer := cwkeyer.New(cfg, testKey{})
+		st := state.New()
+		keyer := cwkeyer.New(st.Speed, testKey{})
 		ui := &testUI{}
-		inputHandler := handler.InputHandler(keyer, ui, cfg)
+		inputHandler := handler.InputHandler(keyer, ui, st)
 
-		cfg.SetMessage(test.position, "Test message")
+		st.Messages.SetAt(test.position, "Test message")
 		inputHandler(test.key)
 		if keyer.SendQueueIsEmpty() {
 			t.Errorf("send queue empty after sending message at position %d", test.position)
