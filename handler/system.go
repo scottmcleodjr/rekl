@@ -40,16 +40,12 @@ func registerSystem(r *registry) {
 
 func handleHelpCommand(r *registry) func(env *environment, _ string, _ string) error {
 	return func(env *environment, _ string, _ string) error {
-		width := 12
+		width := 0
 		for _, cmd := range r.commands {
-			if len(cmd.usage) > width {
-				width = len(cmd.usage)
-			}
+			width = max(width, len(cmd.usage))
 		}
 		for _, hk := range r.hotkeys {
-			if len(hk.usage) > width {
-				width = len(hk.usage)
-			}
+			width = max(width, len(hk.usage))
 		}
 
 		var sb strings.Builder
