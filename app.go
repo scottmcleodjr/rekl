@@ -2,7 +2,9 @@ package main
 
 import (
 	"flag"
+	"fmt"
 	"log"
+	"runtime/debug"
 
 	"github.com/scottmcleodjr/cwkeyer"
 	"github.com/scottmcleodjr/rekl/handler"
@@ -10,14 +12,26 @@ import (
 	"github.com/scottmcleodjr/rekl/tui"
 )
 
+var version string
+
 const welcomeText = `[::b]Welcome to the K3GDS REKL[::-]
 
 [::i]Written by Scott K3GDS
-v0.2.3[::-]
+%s[::-]
 
 Enter "\help" for a list of supported commands.
 
 `
+
+func appVersion() string {
+	if version != "" {
+		return version
+	}
+	if info, ok := debug.ReadBuildInfo(); ok && info.Main.Version != "" && info.Main.Version != "(devel)" {
+		return info.Main.Version
+	}
+	return "devel build"
+}
 
 func main() {
 
@@ -40,7 +54,7 @@ func main() {
 	keyer := cwkeyer.New(st.Speed, key)
 	ui := tui.New()
 	ui.SetInputCapture(handler.InputHandler(keyer, ui, st))
-	ui.WriteEvent(tui.LevelInfo, welcomeText)
+	ui.WriteEvent(tui.LevelInfo, fmt.Sprintf(welcomeText, appVersion()))
 
 	go func() {
 		for {
