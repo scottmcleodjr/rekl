@@ -88,6 +88,7 @@ func (r *registry) dispatchCommand(capture *tcell.EventKey, env *environment) bo
 	}
 
 	name, arg, _ := strings.Cut(env.ui.InputText(), " ")
+	name = strings.ToLower(name)
 	for _, cmd := range r.commands {
 		if !slices.Contains(cmd.names, name) {
 			continue

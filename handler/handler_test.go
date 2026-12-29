@@ -1,6 +1,7 @@
 package handler_test
 
 import (
+	"fmt"
 	"strings"
 	"testing"
 
@@ -75,6 +76,11 @@ func TestUnknownCommand(t *testing.T) {
 			input:     `\bogus 123`,
 			wantEvent: `unknown command: \bogus`,
 		},
+		{
+			name:      "uppercase unknown command",
+			input:     `\BOGUS`,
+			wantEvent: `unknown command: \bogus`,
+		},
 	}
 
 	for _, tt := range tests {
@@ -98,6 +104,57 @@ func TestUnknownCommand(t *testing.T) {
 			}
 			if ui.lastEvent() != tt.wantEvent {
 				t.Errorf("got event %q, want %q", ui.lastEvent(), tt.wantEvent)
+			}
+		})
+	}
+}
+
+func TestCommandCaseInsensitive(t *testing.T) {
+	tests := []struct {
+		name      string
+		input     string
+		wantWPM   int
+		wantEvent string
+	}{
+		{
+			name:      "uppercase speed command with arg",
+			input:     `\SPEED 30`,
+			wantWPM:   30,
+			wantEvent: "The CW speed is 30 WPM.",
+		},
+		{
+			name:      "mixed-case speed command without arg",
+			input:     `\SpEeD`,
+			wantWPM:   state.InitialWPM,
+			wantEvent: fmt.Sprintf("The CW speed is %d WPM.", state.InitialWPM),
+		},
+		{
+			name:      "uppercase messages command",
+			input:     `\MESSAGES`,
+			wantWPM:   state.InitialWPM,
+			wantEvent: "Messages:",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			st := state.New()
+			keyer := cwkeyer.New(st.Speed, testKey{})
+			ui := &testUI{inputFieldText: tt.input}
+			inputHandler := handler.InputHandler(keyer, ui, st)
+
+			inputHandler(enterKey)
+			if st.Speed.WPM() != tt.wantWPM {
+				t.Errorf("got %d WPM, want %d WPM", st.Speed.WPM(), tt.wantWPM)
+			}
+			if ui.InputText() != "" {
+				t.Errorf("got input %q, want empty string", ui.InputText())
+			}
+			if ui.lastEventLevel() != tui.LevelInfo {
+				t.Errorf("got event level %v, want %v", ui.lastEventLevel(), tui.LevelInfo)
+			}
+			if !strings.Contains(ui.lastEvent(), tt.wantEvent) {
+				t.Errorf("got event %q, want substring %q", ui.lastEvent(), tt.wantEvent)
 			}
 		})
 	}
