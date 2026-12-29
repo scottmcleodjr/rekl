@@ -50,6 +50,7 @@ type registry struct {
 func newRegistry() *registry {
 	r := &registry{}
 	registerSpeed(r)
+	registerMessages(r)
 	return r
 }
 

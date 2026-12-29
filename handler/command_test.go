@@ -10,63 +10,6 @@ import (
 	"github.com/scottmcleodjr/rekl/tui"
 )
 
-func TestMessageSet(t *testing.T) {
-	tests := []struct {
-		input        string
-		wantPosition int
-		wantMessage  string
-	}{
-		{input: "\\1 cq de k3gds", wantPosition: 1, wantMessage: "CQ DE K3GDS"}, // Check formatting
-		{input: "\\2 CQ CQ %$#", wantPosition: 2, wantMessage: ""},              // Check invalid chars
-		{input: "\\3 ", wantPosition: 3, wantMessage: ""},                       // Empty with space
-		{input: "\\4", wantPosition: 4, wantMessage: ""},                        // Empty without space
-		{input: "\\5 TEST MESSAGE", wantPosition: 5, wantMessage: "TEST MESSAGE"},
-		{input: "\\6 TEST MESSAGE", wantPosition: 6, wantMessage: "TEST MESSAGE"},
-		{input: "\\7 TEST MESSAGE", wantPosition: 7, wantMessage: "TEST MESSAGE"},
-		{input: "\\8 TEST MESSAGE", wantPosition: 8, wantMessage: "TEST MESSAGE"},
-		{input: "\\9 TEST MESSAGE", wantPosition: 9, wantMessage: "TEST MESSAGE"},
-		{input: "\\0 TEST MESSAGE", wantPosition: 0, wantMessage: "TEST MESSAGE"},
-	}
-
-	for _, test := range tests {
-		st := state.New()
-		keyer := cwkeyer.New(st.Speed, testKey{})
-		ui := &testUI{}
-		inputHandler := handler.InputHandler(keyer, ui, st)
-
-		ui.inputFieldText = test.input
-		inputHandler(enterKey)
-		message, _ := st.Messages.At(test.wantPosition)
-		if message != test.wantMessage {
-			t.Errorf("got %q, want %q for input %q", message, test.wantMessage, test.input)
-		}
-	}
-}
-
-func TestMessages(t *testing.T) {
-	st := state.New()
-	keyer := cwkeyer.New(st.Speed, testKey{})
-	ui := &testUI{}
-	inputHandler := handler.InputHandler(keyer, ui, st)
-
-	st.Messages.SetAt(5, "Message Text")
-
-	ui.inputFieldText = "\\messages"
-	inputHandler(enterKey)
-
-	got := ui.lastEvent()
-	wantContains := []string{
-		"Messages:",
-		"5: MESSAGE TEXT",
-	}
-
-	for _, want := range wantContains {
-		if !strings.Contains(got, want) {
-			t.Errorf("output missing %q", want)
-		}
-	}
-}
-
 func TestHelp(t *testing.T) {
 	st := state.New()
 	keyer := cwkeyer.New(st.Speed, testKey{})

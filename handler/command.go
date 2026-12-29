@@ -1,7 +1,6 @@
 package handler
 
 import (
-	"fmt"
 	"strings"
 
 	"github.com/gdamore/tcell/v2"
@@ -17,35 +16,8 @@ func commandHandler(capture *tcell.EventKey, keyer *cwkeyer.Keyer, ui UserInterf
 
 	splitInput := strings.SplitN(ui.InputText(), " ", 2)
 	command := splitInput[0]
-	var commandArg string
-	if len(splitInput) > 1 {
-		commandArg = splitInput[1]
-	}
 
 	switch command {
-	case "\\1":
-		handleMessageSetCommand(ui, st, 1, commandArg)
-	case "\\2":
-		handleMessageSetCommand(ui, st, 2, commandArg)
-	case "\\3":
-		handleMessageSetCommand(ui, st, 3, commandArg)
-	case "\\4":
-		handleMessageSetCommand(ui, st, 4, commandArg)
-	case "\\5":
-		handleMessageSetCommand(ui, st, 5, commandArg)
-	case "\\6":
-		handleMessageSetCommand(ui, st, 6, commandArg)
-	case "\\7":
-		handleMessageSetCommand(ui, st, 7, commandArg)
-	case "\\8":
-		handleMessageSetCommand(ui, st, 8, commandArg)
-	case "\\9":
-		handleMessageSetCommand(ui, st, 9, commandArg)
-	case "\\0":
-		handleMessageSetCommand(ui, st, 0, commandArg)
-	case "\\messages":
-		handleMessagesCommand(ui, st)
-		ui.ClearInputText()
 	case "\\help":
 		handleHelpCommand(ui)
 		ui.ClearInputText()
@@ -59,32 +31,6 @@ func commandHandler(capture *tcell.EventKey, keyer *cwkeyer.Keyer, ui UserInterf
 	}
 
 	return true
-}
-
-func handleMessageSetCommand(ui UserInterface, st *state.State, position int, arg string) {
-	message, err := st.Messages.SetAt(position, arg)
-	if err != nil {
-		ui.WriteEvent(tui.LevelError, err.Error())
-		return
-	}
-	ui.WriteEvent(tui.LevelInfo, fmt.Sprintf("Saved message %d: %s", position, message))
-	ui.ClearInputText()
-}
-
-func handleMessagesCommand(ui UserInterface, st *state.State) {
-	var sb strings.Builder
-	messages := st.Messages.All()
-	fmt.Fprint(&sb, "Messages:\n")
-	for i := 1; i <= 10; i++ {
-		position := i % 10 // Put 0 last like on a keyboard
-		fmt.Fprintf(&sb, "    %d: %s", position, messages[position])
-
-		// Add a newline after all but the last line
-		if position != 0 {
-			fmt.Fprintln(&sb)
-		}
-	}
-	ui.WriteEvent(tui.LevelInfo, sb.String())
 }
 
 func handleHelpCommand(ui UserInterface) {
