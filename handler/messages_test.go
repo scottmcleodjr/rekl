@@ -1,6 +1,7 @@
 package handler_test
 
 import (
+	"fmt"
 	"strings"
 	"testing"
 
@@ -110,8 +111,8 @@ func TestMessageSetCommand(t *testing.T) {
 			if ui.InputText() != tt.wantInput {
 				t.Errorf("got input %q, want %q", ui.InputText(), tt.wantInput)
 			}
-			if tt.wantEvent != "" && ui.lastEvent() != tt.wantEvent {
-				t.Errorf("got event %q, want %q", ui.lastEvent(), tt.wantEvent)
+			if tt.wantEvent != "" && ui.lastEvent(t) != tt.wantEvent {
+				t.Errorf("got event %q, want %q", ui.lastEvent(t), tt.wantEvent)
 			}
 		})
 	}
@@ -131,7 +132,7 @@ func TestMessagesCommand(t *testing.T) {
 		t.Errorf("got input %q, want empty string", ui.InputText())
 	}
 
-	got := ui.lastEvent()
+	got := ui.lastEvent(t)
 	wantContains := []string{
 		"Messages:",
 		"5: MESSAGE TEXT",
@@ -145,37 +146,50 @@ func TestMessagesCommand(t *testing.T) {
 }
 
 func TestMessageSendHotkey(t *testing.T) {
-	tests := []struct {
+	slots := []struct {
 		position int
-		key      *tcell.EventKey
+		r        rune
 	}{
-		{position: 1, key: message1Key},
-		{position: 2, key: message2Key},
-		{position: 3, key: message3Key},
-		{position: 4, key: message4Key},
-		{position: 5, key: message5Key},
-		{position: 6, key: message6Key},
-		{position: 7, key: message7Key},
-		{position: 8, key: message8Key},
-		{position: 9, key: message9Key},
-		{position: 0, key: message0Key},
+		{position: 1, r: '!'},
+		{position: 2, r: '@'},
+		{position: 3, r: '#'},
+		{position: 4, r: '$'},
+		{position: 5, r: '%'},
+		{position: 6, r: '^'},
+		{position: 7, r: '&'},
+		{position: 8, r: '*'},
+		{position: 9, r: '('},
+		{position: 0, r: ')'},
 	}
 
-	for _, tt := range tests {
-		st := state.New()
-		keyer := cwkeyer.New(st.Speed, testKey{})
-		ui := &testUI{}
-		inputHandler := handler.InputHandler(keyer, ui, st)
+	mods := []struct {
+		name string
+		mod  tcell.ModMask
+	}{
+		{name: "ModNone", mod: tcell.ModNone},
+		{name: "ModShift", mod: tcell.ModShift},
+	}
 
-		st.Messages.SetAt(tt.position, "Test message")
-		if got := inputHandler(tt.key); got != nil {
-			t.Errorf("hotkey returned %v, want nil for position %d", got, tt.position)
-		}
-		if keyer.SendQueueIsEmpty() {
-			t.Errorf("send queue empty after sending message at position %d", tt.position)
-		}
-		if want := "Sending: TEST MESSAGE"; ui.lastEvent() != want {
-			t.Errorf("got event %q, want %q", ui.lastEvent(), want)
+	for _, slot := range slots {
+		for _, m := range mods {
+			t.Run(fmt.Sprintf("slot_%d_%s", slot.position, m.name), func(t *testing.T) {
+				st := state.New()
+				keyer := cwkeyer.New(st.Speed, testKey{})
+				ui := &testUI{}
+				inputHandler := handler.InputHandler(keyer, ui, st)
+
+				st.Messages.SetAt(slot.position, "Test message")
+				key := tcell.NewEventKey(tcell.KeyRune, slot.r, m.mod)
+				if got := inputHandler(key); got != nil {
+					t.Errorf("hotkey returned %v, want nil", got)
+				}
+				if keyer.SendQueueIsEmpty() {
+					t.Error("send queue empty after sending message")
+				}
+				if want := "Sending: TEST MESSAGE"; ui.lastEvent(t) != want {
+					t.Errorf("got event %q, want %q", ui.lastEvent(t), want)
+				}
+			})
 		}
 	}
 }
@@ -207,10 +221,10 @@ func TestMessageSendHotkeyEmptySlot(t *testing.T) {
 	if !keyer.SendQueueIsEmpty() {
 		t.Error("send queue not empty for empty message slot")
 	}
-	if ui.lastEventLevel() != tui.LevelError {
-		t.Errorf("got event level %v, want %v", ui.lastEventLevel(), tui.LevelError)
+	if ui.lastEventLevel(t) != tui.LevelError {
+		t.Errorf("got event level %v, want %v", ui.lastEventLevel(t), tui.LevelError)
 	}
-	if want := "message slot 1 is empty"; ui.lastEvent() != want {
-		t.Errorf("got event %q, want %q", ui.lastEvent(), want)
+	if want := "message slot 1 is empty"; ui.lastEvent(t) != want {
+		t.Errorf("got event %q, want %q", ui.lastEvent(t), want)
 	}
 }

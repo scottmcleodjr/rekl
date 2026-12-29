@@ -20,9 +20,20 @@ func TestHelpCommand(t *testing.T) {
 	if ui.InputText() != "" {
 		t.Errorf("got input %q, want empty string", ui.InputText())
 	}
+	if ui.lastEventLevel(t) != tui.LevelInfo {
+		t.Errorf("got event level %v, want %v", ui.lastEventLevel(t), tui.LevelInfo)
+	}
 
-	got := ui.lastEvent()
-	wantContains := []string{
+	got := ui.lastEvent(t)
+	if !strings.HasPrefix(got, "\n  Commands:\n") {
+		t.Errorf("help output missing leading Commands header: %q", got)
+	}
+	if strings.HasSuffix(got, "\n") {
+		t.Errorf("help output should not have a trailing newline: %q", got)
+	}
+
+	// Verify deterministic registration order across commands and hotkeys.
+	orderedTokens := []string{
 		"Commands:",
 		`\speed <wpm>`,
 		`\<0-9> <text>`,
@@ -36,10 +47,33 @@ func TestHelpCommand(t *testing.T) {
 		"Shift+<0-9>",
 		"ESC",
 	}
+	lastIdx := -1
+	for _, token := range orderedTokens {
+		idx := strings.Index(got, token)
+		if idx == -1 {
+			t.Fatalf("help output missing %q", token)
+		}
+		if idx <= lastIdx {
+			t.Errorf("token %q appeared out of order in help output:\n%s", token, got)
+		}
+		lastIdx = idx
+	}
 
-	for _, want := range wantContains {
-		if !strings.Contains(got, want) {
-			t.Errorf("help output missing %q", want)
+	// Verify every entry line aligns its " - " separator at the same column.
+	dashCol := -1
+	for _, line := range strings.Split(got, "\n") {
+		if !strings.HasPrefix(line, "    ") {
+			continue
+		}
+		col := strings.Index(line, " - ")
+		if col == -1 {
+			t.Errorf("entry line missing ' - ' separator: %q", line)
+			continue
+		}
+		if dashCol == -1 {
+			dashCol = col
+		} else if col != dashCol {
+			t.Errorf("misaligned separator at col %d (want %d) in line %q", col, dashCol, line)
 		}
 	}
 }
@@ -87,7 +121,7 @@ func TestStopCWHotkey(t *testing.T) {
 	if !keyer.SendQueueIsEmpty() {
 		t.Error("send queue not empty after stop hotkey")
 	}
-	if want := "All messages stopped."; ui.lastEvent() != want {
-		t.Errorf("got event %q, want %q", ui.lastEvent(), want)
+	if want := "All messages stopped."; ui.lastEvent(t) != want {
+		t.Errorf("got event %q, want %q", ui.lastEvent(t), want)
 	}
 }

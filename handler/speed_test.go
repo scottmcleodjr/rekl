@@ -7,6 +7,7 @@ import (
 	"github.com/scottmcleodjr/cwkeyer"
 	"github.com/scottmcleodjr/rekl/handler"
 	"github.com/scottmcleodjr/rekl/state"
+	"github.com/scottmcleodjr/rekl/tui"
 )
 
 func TestSpeedCommand(t *testing.T) {
@@ -80,8 +81,8 @@ func TestSpeedCommand(t *testing.T) {
 			if ui.InputText() != tt.wantInput {
 				t.Errorf("got input %q, want %q", ui.InputText(), tt.wantInput)
 			}
-			if tt.wantEvent != "" && ui.lastEvent() != tt.wantEvent {
-				t.Errorf("got event %q, want %q", ui.lastEvent(), tt.wantEvent)
+			if tt.wantEvent != "" && ui.lastEvent(t) != tt.wantEvent {
+				t.Errorf("got event %q, want %q", ui.lastEvent(t), tt.wantEvent)
 			}
 		})
 	}
@@ -101,11 +102,20 @@ func TestSpeedIncrement(t *testing.T) {
 		t.Errorf("got %d, want %d when incrementing from state.InitialWPM", st.Speed.WPM(), state.InitialWPM+1)
 	}
 
-	// Does not increase from limit
+	// Does not increase from limit and logs only the error
+	ui.ClearEvents()
 	st.Speed.Set(state.MaxWPM)
-	inputHandler(upKey)
+	if got := inputHandler(upKey); got != nil {
+		t.Errorf("hotkey returned %v, want nil", got)
+	}
 	if st.Speed.WPM() != state.MaxWPM {
 		t.Errorf("got %d, want %d when incrementing from state.MaxWPM", st.Speed.WPM(), state.MaxWPM)
+	}
+	if len(ui.events) != 1 {
+		t.Fatalf("got %d events (%v), want 1", len(ui.events), ui.events)
+	}
+	if ui.lastEventLevel(t) != tui.LevelError {
+		t.Errorf("got event level %v, want %v", ui.lastEventLevel(t), tui.LevelError)
 	}
 }
 
@@ -123,10 +133,19 @@ func TestSpeedDecrement(t *testing.T) {
 		t.Errorf("got %d, want %d when decrementing from state.InitialWPM", st.Speed.WPM(), state.InitialWPM-1)
 	}
 
-	// Does not decrease from limit
+	// Does not decrease from limit and logs only the error
+	ui.ClearEvents()
 	st.Speed.Set(state.MinWPM)
-	inputHandler(downKey)
+	if got := inputHandler(downKey); got != nil {
+		t.Errorf("hotkey returned %v, want nil", got)
+	}
 	if st.Speed.WPM() != state.MinWPM {
 		t.Errorf("got %d, want %d when decrementing from state.MinWPM", st.Speed.WPM(), state.MinWPM)
+	}
+	if len(ui.events) != 1 {
+		t.Fatalf("got %d events (%v), want 1", len(ui.events), ui.events)
+	}
+	if ui.lastEventLevel(t) != tui.LevelError {
+		t.Errorf("got event level %v, want %v", ui.lastEventLevel(t), tui.LevelError)
 	}
 }
