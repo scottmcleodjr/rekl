@@ -14,25 +14,42 @@ import (
 
 func TestCWSend(t *testing.T) {
 	tests := []struct {
-		name      string
-		input     string
-		wantCW    bool
-		wantInput string
-		wantLevel tui.Level
+		name       string
+		input      string
+		wantCW     bool
+		wantInput  string
+		wantEvents int
+		wantLevel  tui.Level
 	}{
 		{
-			name:      "valid CW clears input and logs info",
-			input:     "CQ CQ CQ DE K3GDS",
-			wantCW:    true,
-			wantInput: "",
-			wantLevel: tui.LevelInfo,
+			name:       "valid CW clears input and logs info",
+			input:      "CQ CQ CQ DE K3GDS",
+			wantCW:     true,
+			wantInput:  "",
+			wantEvents: 1,
+			wantLevel:  tui.LevelInfo,
 		},
 		{
-			name:      "invalid character leaves input untouched and logs error",
-			input:     "5NN @ TU",
-			wantCW:    false,
-			wantInput: "5NN @ TU",
-			wantLevel: tui.LevelError,
+			name:       "invalid character leaves input untouched and logs error",
+			input:      "5NN @ TU",
+			wantCW:     false,
+			wantInput:  "5NN @ TU",
+			wantEvents: 1,
+			wantLevel:  tui.LevelError,
+		},
+		{
+			name:       "empty input does nothing",
+			input:      "",
+			wantCW:     false,
+			wantInput:  "",
+			wantEvents: 0,
+		},
+		{
+			name:       "whitespace-only input clears input without sending",
+			input:      "   ",
+			wantCW:     false,
+			wantInput:  "",
+			wantEvents: 0,
 		},
 	}
 
@@ -53,7 +70,10 @@ func TestCWSend(t *testing.T) {
 			if ui.InputText() != tt.wantInput {
 				t.Errorf("got input %q, want %q", ui.InputText(), tt.wantInput)
 			}
-			if ui.lastEventLevel() != tt.wantLevel {
+			if len(ui.events) != tt.wantEvents {
+				t.Fatalf("got %d events (%v), want %d", len(ui.events), ui.events, tt.wantEvents)
+			}
+			if tt.wantEvents > 0 && ui.lastEventLevel() != tt.wantLevel {
 				t.Errorf("got event level %v, want %v", ui.lastEventLevel(), tt.wantLevel)
 			}
 		})

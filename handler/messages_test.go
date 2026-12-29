@@ -8,6 +8,7 @@ import (
 	"github.com/scottmcleodjr/cwkeyer"
 	"github.com/scottmcleodjr/rekl/handler"
 	"github.com/scottmcleodjr/rekl/state"
+	"github.com/scottmcleodjr/rekl/tui"
 )
 
 func TestMessageSetCommand(t *testing.T) {
@@ -40,7 +41,7 @@ func TestMessageSetCommand(t *testing.T) {
 			wantPosition: 3,
 			wantMessage:  "",
 			wantInput:    "",
-			wantEvent:    "Saved message 3: ",
+			wantEvent:    "Cleared message 3.",
 		},
 		{
 			name:         "empty without space",
@@ -48,7 +49,7 @@ func TestMessageSetCommand(t *testing.T) {
 			wantPosition: 4,
 			wantMessage:  "",
 			wantInput:    "",
-			wantEvent:    "Saved message 4: ",
+			wantEvent:    "Cleared message 4.",
 		},
 		{
 			name:         "slot 5",
@@ -191,5 +192,25 @@ func TestMessageSendHotkeyIgnoredWithInput(t *testing.T) {
 	}
 	if !keyer.SendQueueIsEmpty() {
 		t.Error("send queue not empty when input field is non-empty")
+	}
+}
+
+func TestMessageSendHotkeyEmptySlot(t *testing.T) {
+	st := state.New()
+	keyer := cwkeyer.New(st.Speed, testKey{})
+	ui := &testUI{}
+	inputHandler := handler.InputHandler(keyer, ui, st)
+
+	if got := inputHandler(message1Key); got != nil {
+		t.Errorf("hotkey returned %v, want nil", got)
+	}
+	if !keyer.SendQueueIsEmpty() {
+		t.Error("send queue not empty for empty message slot")
+	}
+	if ui.lastEventLevel() != tui.LevelError {
+		t.Errorf("got event level %v, want %v", ui.lastEventLevel(), tui.LevelError)
+	}
+	if want := "message slot 1 is empty"; ui.lastEvent() != want {
+		t.Errorf("got event %q, want %q", ui.lastEvent(), want)
 	}
 }

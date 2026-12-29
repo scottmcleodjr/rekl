@@ -125,7 +125,11 @@ func InputHandler(keyer *cwkeyer.Keyer, ui UserInterface, st *state.State) func(
 		}
 
 		if capture.Key() == tcell.KeyEnter {
-			message := strings.ToUpper(env.ui.InputText())
+			message := strings.ToUpper(strings.TrimSpace(env.ui.InputText()))
+			if message == "" {
+				env.ui.ClearInputText()
+				return capture
+			}
 			err := env.keyer.QueueMessage(message)
 			if err != nil {
 				env.ui.WriteEvent(tui.LevelError, err.Error())

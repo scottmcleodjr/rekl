@@ -15,7 +15,7 @@ func registerMessages(r *registry) {
 	r.addCommand(command{
 		names:       []string{`\0`, `\1`, `\2`, `\3`, `\4`, `\5`, `\6`, `\7`, `\8`, `\9`},
 		usage:       `\<0-9> <text>`,
-		description: "Save message to slot 0-9",
+		description: "Save message to slot 0-9 (empty to clear)",
 		run:         handleMessageSetCommand,
 	})
 
@@ -47,6 +47,11 @@ func handleMessageSetCommand(env *environment, name, arg string) error {
 		return err
 	}
 
+	if message == "" {
+		env.ui.WriteEvent(tui.LevelInfo, fmt.Sprintf("Cleared message %d.", position))
+		return nil
+	}
+
 	env.ui.WriteEvent(tui.LevelInfo, fmt.Sprintf("Saved message %d: %s", position, message))
 	return nil
 }
@@ -73,6 +78,9 @@ func handleMessageSendHotkey(env *environment, capture *tcell.EventKey) error {
 	message, err := env.state.Messages.At(position)
 	if err != nil {
 		return err
+	}
+	if message == "" {
+		return fmt.Errorf("message slot %d is empty", position)
 	}
 
 	if err := env.keyer.QueueMessage(message); err != nil {
