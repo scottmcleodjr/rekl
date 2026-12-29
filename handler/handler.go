@@ -51,6 +51,7 @@ func newRegistry() *registry {
 	r := &registry{}
 	registerSpeed(r)
 	registerMessages(r)
+	registerSystem(r)
 	return r
 }
 
@@ -98,7 +99,9 @@ func (r *registry) dispatchCommand(capture *tcell.EventKey, env *environment) bo
 		env.ui.ClearInputText()
 		return true
 	}
-	return false
+
+	env.ui.WriteEvent(tui.LevelError, fmt.Sprintf("unknown command: %s", name))
+	return true
 }
 
 // InputHandler processes user input to the TUI.  InputHandler accepts a Keyer, TUI,
@@ -112,11 +115,11 @@ func InputHandler(keyer *cwkeyer.Keyer, ui UserInterface, st *state.State) func(
 	reg := newRegistry()
 
 	return func(capture *tcell.EventKey) *tcell.EventKey {
-		if reg.dispatchHotkey(capture, env) || hotkeyHandler(capture, keyer, ui, st) {
+		if reg.dispatchHotkey(capture, env) {
 			return nil // Don't return the capture for hotkeys
 		}
 
-		if reg.dispatchCommand(capture, env) || commandHandler(capture, keyer, ui, st) {
+		if reg.dispatchCommand(capture, env) {
 			return capture
 		}
 

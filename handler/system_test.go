@@ -10,23 +10,30 @@ import (
 	"github.com/scottmcleodjr/rekl/tui"
 )
 
-func TestHelp(t *testing.T) {
+func TestHelpCommand(t *testing.T) {
 	st := state.New()
 	keyer := cwkeyer.New(st.Speed, testKey{})
-	ui := &testUI{}
+	ui := &testUI{inputFieldText: `\help`}
 	inputHandler := handler.InputHandler(keyer, ui, st)
 
-	ui.inputFieldText = "\\help"
 	inputHandler(enterKey)
+	if ui.InputText() != "" {
+		t.Errorf("got input %q, want empty string", ui.InputText())
+	}
 
 	got := ui.lastEvent()
 	wantContains := []string{
 		"Commands:",
-		"\\help",
-		"\\quit",
-		"\\speed",
+		`\speed (N)`,
+		`\N <text>`,
+		`\messages`,
+		`\help`,
+		`\clear`,
+		`\quit`,
 		"Hotkeys:",
 		"Up Arrow",
+		"Down Arrow",
+		"Shift+N",
 		"ESC",
 	}
 
@@ -37,31 +44,50 @@ func TestHelp(t *testing.T) {
 	}
 }
 
-func TestClear(t *testing.T) {
+func TestClearCommand(t *testing.T) {
 	st := state.New()
 	keyer := cwkeyer.New(st.Speed, testKey{})
-	ui := &testUI{}
+	ui := &testUI{inputFieldText: `\clear`}
 	inputHandler := handler.InputHandler(keyer, ui, st)
 
 	ui.WriteEvent(tui.LevelInfo, "First event")
 	ui.WriteEvent(tui.LevelInfo, "Second event")
 
-	ui.inputFieldText = "\\clear"
 	inputHandler(enterKey)
 	if len(ui.events) != 0 {
 		t.Error("ui events not empty after clear command")
 	}
+	if ui.InputText() != "" {
+		t.Errorf("got input %q, want empty string", ui.InputText())
+	}
 }
 
-func TestQuit(t *testing.T) {
+func TestQuitCommand(t *testing.T) {
 	st := state.New()
 	keyer := cwkeyer.New(st.Speed, testKey{})
-	ui := &testUI{}
+	ui := &testUI{inputFieldText: `\quit`}
 	inputHandler := handler.InputHandler(keyer, ui, st)
 
-	ui.inputFieldText = "\\quit"
 	inputHandler(enterKey)
 	if !ui.stopped {
 		t.Error("ui not stopped after quit command")
+	}
+}
+
+func TestStopCWHotkey(t *testing.T) {
+	st := state.New()
+	keyer := cwkeyer.New(st.Speed, testKey{})
+	ui := &testUI{inputFieldText: "CQ"}
+	inputHandler := handler.InputHandler(keyer, ui, st)
+
+	keyer.QueueMessage("Test message")
+	if got := inputHandler(escKey); got != nil {
+		t.Errorf("hotkey returned %v, want nil", got)
+	}
+	if !keyer.SendQueueIsEmpty() {
+		t.Error("send queue not empty after stop hotkey")
+	}
+	if want := "All messages stopped."; ui.lastEvent() != want {
+		t.Errorf("got event %q, want %q", ui.lastEvent(), want)
 	}
 }

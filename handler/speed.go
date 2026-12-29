@@ -11,7 +11,7 @@ import (
 func registerSpeed(r *registry) {
 	r.addCommand(command{
 		names:       []string{`\speed`},
-		usage:       `\speed [N]`,
+		usage:       `\speed (N)`,
 		description: "Display or set CW speed in WPM",
 		run:         handleSpeedCommand,
 	})
