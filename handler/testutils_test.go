@@ -25,16 +25,19 @@ var (
 // testUI is a stub implementation of UserInterface.
 type testUI struct {
 	events         []string
+	eventLevels    []tui.Level
 	inputFieldText string
 	stopped        bool
 }
 
 func (ui *testUI) WriteEvent(level tui.Level, message string) {
 	ui.events = append(ui.events, message)
+	ui.eventLevels = append(ui.eventLevels, level)
 }
 
 func (ui *testUI) ClearEvents() {
 	ui.events = []string{}
+	ui.eventLevels = []tui.Level{}
 }
 
 func (ui *testUI) InputText() string {
@@ -51,6 +54,10 @@ func (ui *testUI) StopApp() {
 
 func (ui *testUI) lastEvent() string {
 	return ui.events[len(ui.events)-1]
+}
+
+func (ui *testUI) lastEventLevel() tui.Level {
+	return ui.eventLevels[len(ui.eventLevels)-1]
 }
 
 // testKey is a no-op implementation of cwkeyer.Key.
