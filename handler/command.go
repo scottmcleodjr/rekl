@@ -2,7 +2,6 @@ package handler
 
 import (
 	"fmt"
-	"strconv"
 	"strings"
 
 	"github.com/gdamore/tcell/v2"
@@ -24,8 +23,6 @@ func commandHandler(capture *tcell.EventKey, keyer *cwkeyer.Keyer, ui UserInterf
 	}
 
 	switch command {
-	case "\\speed":
-		handleSpeedCommand(ui, st, commandArg)
 	case "\\1":
 		handleMessageSetCommand(ui, st, 1, commandArg)
 	case "\\2":
@@ -62,24 +59,6 @@ func commandHandler(capture *tcell.EventKey, keyer *cwkeyer.Keyer, ui UserInterf
 	}
 
 	return true
-}
-
-func handleSpeedCommand(ui UserInterface, st *state.State, arg string) {
-	if arg != "" {
-		newSpeed, err := strconv.Atoi(arg)
-		if err != nil {
-			ui.WriteEvent(tui.LevelError, "unable to parse speed argument")
-			return
-		}
-
-		err = st.Speed.Set(newSpeed)
-		if err != nil {
-			ui.WriteEvent(tui.LevelError, err.Error())
-		}
-	}
-
-	ui.WriteEvent(tui.LevelInfo, fmt.Sprintf("The CW speed is %d WPM.", st.Speed.WPM()))
-	ui.ClearInputText()
 }
 
 func handleMessageSetCommand(ui UserInterface, st *state.State, position int, arg string) {

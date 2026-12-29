@@ -1,7 +1,6 @@
 package handler_test
 
 import (
-	"fmt"
 	"strings"
 	"testing"
 
@@ -10,30 +9,6 @@ import (
 	"github.com/scottmcleodjr/rekl/state"
 	"github.com/scottmcleodjr/rekl/tui"
 )
-
-func TestSpeedCommand(t *testing.T) {
-	tests := []struct {
-		input int
-		want  int
-	}{
-		{input: 30, want: 30},               // Valid speed
-		{input: 1, want: state.InitialWPM},  // Too low
-		{input: 99, want: state.InitialWPM}, // Too high
-	}
-
-	for _, test := range tests {
-		st := state.New()
-		keyer := cwkeyer.New(st.Speed, testKey{})
-		ui := &testUI{}
-		inputHandler := handler.InputHandler(keyer, ui, st)
-
-		ui.inputFieldText = fmt.Sprintf("\\speed %d", test.input)
-		inputHandler(enterKey)
-		if st.Speed.WPM() != test.want {
-			t.Errorf("got %d, want %d after setting speed to %d", st.Speed.WPM(), test.want, test.input)
-		}
-	}
-}
 
 func TestMessageSet(t *testing.T) {
 	tests := []struct {

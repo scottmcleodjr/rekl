@@ -9,46 +9,6 @@ import (
 	"github.com/scottmcleodjr/rekl/state"
 )
 
-func TestSpeedIncrement(t *testing.T) {
-	st := state.New()
-	keyer := cwkeyer.New(st.Speed, testKey{})
-	ui := &testUI{}
-	inputHandler := handler.InputHandler(keyer, ui, st)
-
-	// Increase speed from initial speed
-	inputHandler(upKey)
-	if st.Speed.WPM() != state.InitialWPM+1 {
-		t.Errorf("got %d, want %d when incrementing from state.InitialWPM", st.Speed.WPM(), state.InitialWPM+1)
-	}
-
-	// Does not increase from limit
-	st.Speed.Set(state.MaxWPM)
-	inputHandler(upKey)
-	if st.Speed.WPM() != state.MaxWPM {
-		t.Errorf("got %d, want %d when incrementing from state.MaxWPM", st.Speed.WPM(), state.MaxWPM)
-	}
-}
-
-func TestSpeedDecrement(t *testing.T) {
-	st := state.New()
-	keyer := cwkeyer.New(st.Speed, testKey{})
-	ui := &testUI{}
-	inputHandler := handler.InputHandler(keyer, ui, st)
-
-	// Decrease speed from initial speed
-	inputHandler(downKey)
-	if st.Speed.WPM() != state.InitialWPM-1 {
-		t.Errorf("got %d, want %d when decrementing from state.InitialWPM", st.Speed.WPM(), state.InitialWPM-1)
-	}
-
-	// Does not decrease from limit
-	st.Speed.Set(state.MinWPM)
-	inputHandler(downKey)
-	if st.Speed.WPM() != state.MinWPM {
-		t.Errorf("got %d, want %d when decrementing from state.MinWPM", st.Speed.WPM(), state.MinWPM)
-	}
-}
-
 func TestStopCW(t *testing.T) {
 	st := state.New()
 	keyer := cwkeyer.New(st.Speed, testKey{})

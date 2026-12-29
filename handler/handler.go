@@ -48,7 +48,9 @@ type registry struct {
 }
 
 func newRegistry() *registry {
-	return &registry{}
+	r := &registry{}
+	registerSpeed(r)
+	return r
 }
 
 func (r *registry) addCommand(cmd command) {

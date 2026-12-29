@@ -12,12 +12,6 @@ import (
 
 func hotkeyHandler(capture *tcell.EventKey, keyer *cwkeyer.Keyer, ui UserInterface, st *state.State) bool {
 	switch capture.Key() {
-	case tcell.KeyUp:
-		incrementSpeed(ui, st)
-		return true
-	case tcell.KeyDown:
-		decrementSpeed(ui, st)
-		return true
 	case tcell.KeyESC:
 		stopCW(keyer, ui)
 		return true
@@ -30,22 +24,6 @@ func hotkeyHandler(capture *tcell.EventKey, keyer *cwkeyer.Keyer, ui UserInterfa
 	}
 
 	return false
-}
-
-func incrementSpeed(ui UserInterface, st *state.State) {
-	err := st.Speed.Increment()
-	if err != nil {
-		ui.WriteEvent(tui.LevelError, err.Error())
-	}
-	ui.WriteEvent(tui.LevelInfo, fmt.Sprintf("The CW speed is %d WPM.", st.Speed.WPM()))
-}
-
-func decrementSpeed(ui UserInterface, st *state.State) {
-	err := st.Speed.Decrement()
-	if err != nil {
-		ui.WriteEvent(tui.LevelError, err.Error())
-	}
-	ui.WriteEvent(tui.LevelInfo, fmt.Sprintf("The CW speed is %d WPM.", st.Speed.WPM()))
 }
 
 func stopCW(keyer *cwkeyer.Keyer, ui UserInterface) {
