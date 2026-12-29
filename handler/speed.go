@@ -3,6 +3,7 @@ package handler
 import (
 	"fmt"
 	"strconv"
+	"strings"
 
 	"github.com/gdamore/tcell/v2"
 	"github.com/scottmcleodjr/rekl/tui"
@@ -32,10 +33,11 @@ func registerSpeed(r *registry) {
 }
 
 func handleSpeedCommand(env *environment, _ string, arg string) error {
+	arg = strings.TrimSpace(arg)
 	if arg != "" {
 		newSpeed, err := strconv.Atoi(arg)
 		if err != nil {
-			return fmt.Errorf("unable to parse speed argument")
+			return fmt.Errorf("unable to parse speed argument: %q", arg)
 		}
 		if err := env.state.Speed.Set(newSpeed); err != nil {
 			return err

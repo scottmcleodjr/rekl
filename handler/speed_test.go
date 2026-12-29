@@ -25,8 +25,22 @@ func TestSpeedCommand(t *testing.T) {
 			wantEvent: fmt.Sprintf("The CW speed is %d WPM.", state.InitialWPM),
 		},
 		{
+			name:      "whitespace-only arg displays current speed",
+			input:     `\speed   `,
+			wantWPM:   state.InitialWPM,
+			wantInput: "",
+			wantEvent: fmt.Sprintf("The CW speed is %d WPM.", state.InitialWPM),
+		},
+		{
 			name:      "set valid speed",
 			input:     `\speed 30`,
+			wantWPM:   30,
+			wantInput: "",
+			wantEvent: "The CW speed is 30 WPM.",
+		},
+		{
+			name:      "set valid speed with extra whitespace",
+			input:     `\speed  30 `,
 			wantWPM:   30,
 			wantInput: "",
 			wantEvent: "The CW speed is 30 WPM.",
@@ -48,6 +62,7 @@ func TestSpeedCommand(t *testing.T) {
 			input:     `\speed fast`,
 			wantWPM:   state.InitialWPM,
 			wantInput: `\speed fast`,
+			wantEvent: `unable to parse speed argument: "fast"`,
 		},
 	}
 
