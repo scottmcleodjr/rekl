@@ -14,8 +14,8 @@ const messageHotkeyRunes = ")!@#$%^&*("
 func registerMessages(r *registry) {
 	r.addCommand(command{
 		names:       []string{`\0`, `\1`, `\2`, `\3`, `\4`, `\5`, `\6`, `\7`, `\8`, `\9`},
-		usage:       `\N <text>`,
-		description: "Save message to slot N (0-9)",
+		usage:       `\<0-9> <text>`,
+		description: "Save message to slot 0-9",
 		run:         handleMessageSetCommand,
 	})
 
@@ -30,8 +30,8 @@ func registerMessages(r *registry) {
 		key:               tcell.KeyRune,
 		runes:             messageHotkeyRunes,
 		requireEmptyInput: true,
-		usage:             "Shift+N",
-		description:       "Send message from slot N (0-9)",
+		usage:             "Shift+<0-9>",
+		description:       "Send message from slot 0-9",
 		run:               handleMessageSendHotkey,
 	})
 }

@@ -211,8 +211,8 @@ func TestHelpOutputOrderAndAlignment(t *testing.T) {
 	// Verify deterministic registration order across commands and hotkeys.
 	orderedTokens := []string{
 		"Commands:",
-		`\speed (N)`,
-		`\N <text>`,
+		`\speed <wpm>`,
+		`\<0-9> <text>`,
 		`\messages`,
 		`\help`,
 		`\clear`,
@@ -220,7 +220,7 @@ func TestHelpOutputOrderAndAlignment(t *testing.T) {
 		"Hotkeys:",
 		"Up Arrow",
 		"Down Arrow",
-		"Shift+N",
+		"Shift+<0-9>",
 		"ESC",
 	}
 	lastIdx := -1
