@@ -59,14 +59,14 @@ func handleMessageSetCommand(env *environment, name, arg string) error {
 func handleMessagesCommand(env *environment, _ string, _ string) error {
 	var sb strings.Builder
 	messages := env.state.Messages.All()
-	fmt.Fprint(&sb, "Messages:\n")
+	sb.WriteString("Messages:\n")
 	for i := 1; i <= len(messages); i++ {
 		position := i % len(messages) // Put 0 last like on a keyboard
 		fmt.Fprintf(&sb, "    %d: %s", position, messages[position])
 
 		// Add a newline after all but the last line
 		if position != 0 {
-			fmt.Fprintln(&sb)
+			sb.WriteByte('\n')
 		}
 	}
 	env.ui.WriteEvent(tui.LevelInfo, sb.String())
